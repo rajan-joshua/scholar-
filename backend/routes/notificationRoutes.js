@@ -1,0 +1,31 @@
+import express from "express";
+import Notification from "../models/Notification.js";
+import { protect } from "../middleware/authMiddleware.js";
+
+const router = express.Router();
+
+// @desc Get logged-in user's notifications
+router.get("/", protect, async (req, res, next) => {
+  try {
+    const notifications = await Notification.find({ user: req.user._id }).sort({ createdAt: -1 });
+    res.json({ success: true, count: notifications.length, notifications });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// @desc Mark notification as read
+router.put("/:id/read", protect, async (req, res, next) => {
+  try {
+    const notification = await Notification.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id },
+      { isRead: true },
+      { new: true }
+    );
+    res.json({ success: true, notification });
+  } catch (error) {
+    next(error);
+  }
+});
+
+export default router;
